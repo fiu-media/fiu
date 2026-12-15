@@ -14,6 +14,7 @@ type LogoSceneProps = Pick<
   | "introSlide"
   | "introHold"
   | "introPlayed"
+  | "splashLogo"
   | "splashLift"
   | "interactive"
   | "onIntroEnd"

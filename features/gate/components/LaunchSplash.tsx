@@ -4,9 +4,8 @@ import { LanguageSwitcher } from "@/components/layout/nav/LanguageSwitcher";
 import { logo } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n/config";
-import type { SizedImage } from "@/lib/sizedImage";
 
-import { LaunchStills } from "./LaunchStills";
+import { LaunchStills, type LaunchStillSets } from "./LaunchStills";
 
 type Props = {
   lang: Locale;
@@ -16,7 +15,7 @@ type Props = {
   /** The launch date, already formatted. Absent when none is set, and then the logo stands alone. */
   date: string | null;
   /** Stills that fade behind the logo; none leaves the logo alone on the ink. */
-  stills: SizedImage[];
+  stills: LaunchStillSets;
   /** The Irish slogan, as the editors wrote it. */
   slogan: string | null;
   email: string | null;
@@ -33,23 +32,26 @@ export function LaunchSplash({ lang, languageLabel, name, date, stills, slogan, 
       data-surface="cinematic"
       className="relative flex min-h-dvh flex-col items-center bg-ink px-5 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-fg"
     >
-      {stills.length > 0 && <LaunchStills stills={stills} />}
       {/* Every URL shows this same page before launch, so the switcher goes to the other language's root. */}
       <LanguageSwitcher
         lang={lang}
         pathname="/"
         label={languageLabel}
         variant="menu"
-        className="absolute top-[max(0.5rem,env(safe-area-inset-top))] right-2 gap-0 text-sm md:top-6 md:right-8 [&_a]:inline-block [&_a]:p-3"
+        className="absolute top-[max(0.5rem,env(safe-area-inset-top))] right-2 z-10 gap-0 text-sm md:top-6 md:right-8 [&_a]:inline-block [&_a]:p-3"
       />
-      <div className="relative my-auto flex flex-col items-center py-16">
-        <Image
-          src={logo}
-          alt=""
-          priority
-          sizes="(min-width: 768px) 26vw, 56vw"
-          className="h-auto w-[56vw] max-w-[380px] md:w-[26vw]"
-        />
+      <LaunchStills
+        stills={stills}
+        logo={
+          <Image
+            src={logo}
+            alt=""
+            priority
+            sizes="(min-width: 768px) 26vw, 56vw"
+            className="h-auto w-[56vw] max-w-[380px] md:w-[26vw]"
+          />
+        }
+      >
         <h1 className={cn("font-display text-2xl text-balance md:text-3xl", date && "mt-10 md:mt-12")}>
           <span className="sr-only">{name}</span>
           {date && (
@@ -67,9 +69,9 @@ export function LaunchSplash({ lang, languageLabel, name, date, stills, slogan, 
             {slogan}
           </p>
         )}
-      </div>
+      </LaunchStills>
       {email && (
-        <a href={`mailto:${email}`} className="relative py-3 text-sm text-fg-muted link-inline">
+        <a href={`mailto:${email}`} className="relative z-10 py-3 text-sm text-fg-muted link-inline">
           <span className="sr-only">{emailLabel}: </span>
           {email}
         </a>
