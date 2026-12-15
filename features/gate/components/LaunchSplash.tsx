@@ -72,7 +72,7 @@ export function LaunchSplash({ lang, languageLabel, name, date, stills, slogan, 
         )}
       </LaunchStills>
       {email && (
-        <a href={`mailto:${email}`} className="relative py-3 text-sm text-fg-muted link-inline">
+        <a href={`mailto:${email}`} className="relative z-10 py-3 text-sm text-fg-muted link-inline">
           <span className="sr-only">{emailLabel}: </span>
           {email}
         </a>

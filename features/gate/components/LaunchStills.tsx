@@ -90,8 +90,8 @@ export function LaunchStills({ stills, logo, children }: { stills: SizedImage[];
         </div>
         {children}
       </div>
-      {/* Behind the date and the email, above the flat logo. */}
-      <div ref={screen} aria-hidden className="pointer-events-none absolute inset-0">
+      {/* Above the flat logo, below the language switcher and the email, which stay clickable. */}
+      <div ref={screen} aria-hidden className="absolute inset-0">
         {tier && offsetY !== null && (
           <SceneBoundary onError={fail}>
             <div
@@ -104,7 +104,6 @@ export function LaunchStills({ stills, logo, children }: { stills: SizedImage[];
                 index={current}
                 onReady={() => setReady(true)}
                 splashLogo={{ offsetY }}
-                interactive={false}
                 onContextLost={fail}
                 tier={tier}
                 onTooSlow={() => {
