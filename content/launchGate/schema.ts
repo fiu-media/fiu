@@ -1,5 +1,7 @@
 import { defineField, defineType } from "sanity";
 
+import { imageArrayMember } from "../../sanity/schema/fields";
+
 export const launchGate = defineType({
   name: "launchGate",
   title: "Launch",
@@ -12,6 +14,15 @@ export const launchGate = defineType({
       description:
         "Until this moment the public sees only the logo, and only signed-in staff can see the site. Set it to a time in the past to open the site now. It applies to the live site within a minute.",
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "stills",
+      title: "Stills",
+      type: "array",
+      description:
+        "Optional. Stills that fade one after another behind the logo while the site is closed (up to 6, in this order). Leave empty to show the logo alone. Landscape works best; they are cropped to fill the screen around the hotspot. Their alt text is left empty on the page, since they only set the mood.",
+      validation: (rule) => rule.max(6),
+      of: [imageArrayMember()],
     }),
   ],
   preview: {

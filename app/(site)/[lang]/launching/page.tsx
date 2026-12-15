@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { getLaunchDate } from "@/content/launchGate";
+import { getLaunchDate, getLaunchStills } from "@/content/launchGate";
 import { getSiteSettings } from "@/content/siteSettings";
 import { LaunchSplash } from "@/features/gate";
 import { siteMetadata } from "@/features/site";
@@ -20,10 +20,11 @@ export const viewport = cinematicViewport;
 
 export default async function LaunchingPage({ params }: PageProps<"/[lang]/launching">) {
   const lang = await getLocale(params);
-  const [dict, launchAt, settings] = await Promise.all([
+  const [dict, launchAt, settings, stills] = await Promise.all([
     getDictionary(lang),
     getLaunchDate(lang),
     getSiteSettings(lang, { draft: false }),
+    getLaunchStills(lang),
   ]);
   return (
     <LaunchSplash
@@ -31,6 +32,7 @@ export default async function LaunchingPage({ params }: PageProps<"/[lang]/launc
       languageLabel={dict.nav.language}
       name={dict.site.name}
       date={launchAt ? formatDateInDublin(launchAt, dateLocale[lang]) : null}
+      stills={stills}
       slogan={settings.slogan ?? null}
       email={settings.contact.email}
       emailLabel={dict.contactLinks.email}
