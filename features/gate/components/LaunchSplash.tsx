@@ -4,6 +4,9 @@ import { LanguageSwitcher } from "@/components/layout/nav/LanguageSwitcher";
 import { logo } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n/config";
+import type { SizedImage } from "@/lib/sizedImage";
+
+import { LaunchStills } from "./LaunchStills";
 
 type Props = {
   lang: Locale;
@@ -12,6 +15,8 @@ type Props = {
   name: string;
   /** The launch date, already formatted. Absent when none is set, and then the logo stands alone. */
   date: string | null;
+  /** Stills that fade behind the logo; none leaves the logo alone on the ink. */
+  stills: SizedImage[];
   /** The Irish slogan, as the editors wrote it. */
   slogan: string | null;
   email: string | null;
@@ -22,12 +27,13 @@ type Props = {
  * What the public sees before launch: the logo, the date it opens (no label: a date under a logo reads as the launch) and the slogan, centred and quiet, with the studio's
  * email at the foot. The logo leads; the date is the only thing to read, so it is the only large type.
  */
-export function LaunchSplash({ lang, languageLabel, name, date, slogan, email, emailLabel }: Props) {
+export function LaunchSplash({ lang, languageLabel, name, date, stills, slogan, email, emailLabel }: Props) {
   return (
     <main
       data-surface="cinematic"
       className="relative flex min-h-dvh flex-col items-center bg-ink px-5 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-fg"
     >
+      {stills.length > 0 && <LaunchStills stills={stills} />}
       {/* Every URL shows this same page before launch, so the switcher goes to the other language's root. */}
       <LanguageSwitcher
         lang={lang}
@@ -36,7 +42,7 @@ export function LaunchSplash({ lang, languageLabel, name, date, slogan, email, e
         variant="menu"
         className="absolute top-[max(0.5rem,env(safe-area-inset-top))] right-2 gap-0 text-sm md:top-6 md:right-8 [&_a]:inline-block [&_a]:p-3"
       />
-      <div className="my-auto flex flex-col items-center py-16">
+      <div className="relative my-auto flex flex-col items-center py-16">
         <Image
           src={logo}
           alt=""
@@ -63,7 +69,7 @@ export function LaunchSplash({ lang, languageLabel, name, date, slogan, email, e
         )}
       </div>
       {email && (
-        <a href={`mailto:${email}`} className="py-3 text-sm text-fg-muted link-inline">
+        <a href={`mailto:${email}`} className="relative py-3 text-sm text-fg-muted link-inline">
           <span className="sr-only">{emailLabel}: </span>
           {email}
         </a>
