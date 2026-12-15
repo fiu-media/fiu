@@ -24,6 +24,15 @@ export const launchGate = defineType({
       validation: (rule) => rule.max(6),
       of: [imageArrayMember()],
     }),
+    defineField({
+      name: "stillsMobile",
+      title: "Stills (mobile)",
+      type: "array",
+      description:
+        "Optional. Portrait (9:16) stills for phones held upright, in the same way (up to 6). Without them phones get the stills above, cropped to fit.",
+      validation: (rule) => rule.max(6),
+      of: [imageArrayMember()],
+    }),
   ],
   preview: {
     select: { launchAt: "launchAt" },

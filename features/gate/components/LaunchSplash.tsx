@@ -4,9 +4,8 @@ import { LanguageSwitcher } from "@/components/layout/nav/LanguageSwitcher";
 import { logo } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n/config";
-import type { SizedImage } from "@/lib/sizedImage";
 
-import { LaunchStills } from "./LaunchStills";
+import { LaunchStills, type LaunchStillSets } from "./LaunchStills";
 
 type Props = {
   lang: Locale;
@@ -16,7 +15,7 @@ type Props = {
   /** The launch date, already formatted. Absent when none is set, and then the logo stands alone. */
   date: string | null;
   /** Stills that fade behind the logo; none leaves the logo alone on the ink. */
-  stills: SizedImage[];
+  stills: LaunchStillSets;
   /** The Irish slogan, as the editors wrote it. */
   slogan: string | null;
   email: string | null;

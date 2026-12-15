@@ -6,12 +6,16 @@ import { Component, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef,
 import { SizedImg } from "@/components/ui/SizedImg";
 import { decideLogoTier, type LogoDecision, rememberTooSlow } from "@/features/logo";
 import { cn } from "@/lib/cn";
+import { usePortrait } from "@/lib/hooks/usePortrait";
 import { prefersReducedMotion, subscribeToReducedMotion } from "@/lib/hooks/useReducedMotion";
 import type { SizedImage } from "@/lib/sizedImage";
 
 const LogoScene = dynamic(() => import("@/features/logo/LogoScene"), { ssr: false });
 
 const HOLD_MS = 6000;
+
+/** The two sets the splash rotates: landscape for most screens, portrait for phones held upright. */
+export type LaunchStillSets = { landscape: SizedImage[]; portrait: SizedImage[] };
 
 /**
  * The splash's middle: the logo, then `children` (the date and slogan), centred as a group, with the stills fading
@@ -20,8 +24,20 @@ const HOLD_MS = 6000;
  * the server renders, and what stays for reduced motion, a device below the glass's floor, or a scene that fails
  * (the same fallbacks as Home's hero). Without stills there is nothing to refract and this is just the group.
  */
-export function LaunchStills({ stills, logo, children }: { stills: SizedImage[]; logo: ReactNode; children: ReactNode }) {
-  const [current, setCurrent] = useState(0);
+export function LaunchStills({
+  stills: sets,
+  logo,
+  children,
+}: {
+  stills: LaunchStillSets;
+  logo: ReactNode;
+  children: ReactNode;
+}) {
+  const portraitScreen = usePortrait();
+  const stills = portraitScreen ? sets.portrait : sets.landscape;
+  const [position, setCurrent] = useState(0);
+  // The other orientation's set may be shorter.
+  const current = stills.length > 0 ? position % stills.length : 0;
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   // How far below the middle of the screen the flat logo's centre is, in CSS px; the glass logo is drawn there.
@@ -100,6 +116,8 @@ export function LaunchStills({ stills, logo, children }: { stills: SizedImage[];
               style={{ opacity: ready ? 1 : 0.001 }}
             >
               <LogoScene
+                // Another orientation is another set of textures; the scene only reads its first one once.
+                key={portraitScreen ? "portrait" : "landscape"}
                 stills={sceneStills}
                 index={current}
                 onReady={() => setReady(true)}
