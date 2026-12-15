@@ -30,6 +30,8 @@ export type CanvasRootProps = {
   introPlayed?: boolean | undefined;
   /** Hero intro: false while the splash holds (glass refracts white), true once it starts lifting. */
   splashLift?: boolean | undefined;
+  /** Centre the logo at the coming soon screen's size instead of the hero's left-hand resting place. */
+  centered?: boolean | undefined;
   /** When false the canvas ignores the pointer, so whatever is beneath it (the nav) stays clickable. */
   interactive?: boolean | undefined;
   /** Fires once, when the hero intro (spin and glide) has played out in full. */
@@ -59,6 +61,7 @@ export function CanvasRoot({
   introSlide = false,
   introHold = false,
   introPlayed = false,
+  centered = false,
   splashLift,
   interactive = true,
   onIntroEnd,
@@ -116,6 +119,7 @@ export function CanvasRoot({
         introSlide={introSlide}
         introHold={introHold}
         introPlayed={introPlayed}
+        centered={centered}
         splashLift={splashLift}
         onIntroEnd={onIntroEnd}
       />

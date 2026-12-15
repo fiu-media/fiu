@@ -25,6 +25,12 @@ import { useWindowDrag } from "./useWindowDrag";
 /** The side rail's width in CSS px (the notch inset can't be read from here). */
 const RAIL_PX = RAIL_REM * 16;
 
+/** The logo's width in scene units: the coming soon screen's size, or the hero's (42vw on desktop, up to 80vw on mobile). */
+function logoWidth(centered: boolean, desktop: boolean, viewportWidth: number, screenWidth: number) {
+  if (centered) return Math.min(viewportWidth * (desktop ? 0.26 : 0.56), (viewportWidth * 380) / screenWidth);
+  return desktop ? viewportWidth * 0.42 : Math.min(viewportWidth * 0.8, (viewportWidth * 640) / screenWidth);
+}
+
 export function Logo({
   readyRef,
   tint,
@@ -35,6 +41,7 @@ export function Logo({
   introSlide,
   introHold,
   introPlayed,
+  centered,
   onIntroEnd,
 }: {
   /** Set by `useLogoQuality` once the shaders are warm and the tier is settled; the intro waits for it. */
@@ -48,6 +55,8 @@ export function Logo({
   introSlide: boolean;
   introHold: boolean;
   introPlayed: boolean;
+  /** The coming soon screen: centred at the splash's size (26vw on desktop, 56vw on mobile, up to 380px), not at the hero's left. */
+  centered: boolean;
 }) {
   const size = useThree((s) => s.size);
   const viewport = useThree((s) => s.viewport);
@@ -76,9 +85,13 @@ export function Logo({
   // Mirror the static layout: 42vw starting 2vw clear of the side rail on desktop (the gutter also
   // absorbs the glide's overshoot), centred at up to 80vw on mobile.
   const desktop = size.width >= 768;
-  const targetWidth = desktop ? viewport.width * 0.42 : Math.min(viewport.width * 0.8, (viewport.width * 640) / size.width);
+  const targetWidth = logoWidth(centered, desktop, viewport.width, size.width);
   const scale = targetWidth / modelWidth;
-  const x = desktop ? -viewport.width / 2 + (RAIL_PX + size.width * 0.02) * (viewport.width / size.width) + targetWidth / 2 : 0;
+  const x = centered
+    ? 0
+    : desktop
+      ? -viewport.width / 2 + (RAIL_PX + size.width * 0.02) * (viewport.width / size.width) + targetWidth / 2
+      : 0;
 
   useEffect(() => {
     invalidate();

@@ -33,6 +33,7 @@ export function Scene({
   introSlide,
   introHold,
   introPlayed,
+  centered,
   splashLift,
   onIntroEnd,
 }: {
@@ -54,6 +55,7 @@ export function Scene({
   introSlide: boolean;
   introHold: boolean;
   introPlayed: boolean;
+  centered: boolean;
   splashLift: boolean | undefined;
 }) {
   const [tier, setTier] = useState(startTier);
@@ -142,6 +144,7 @@ export function Scene({
         introSlide={introSlide}
         introHold={introHold}
         introPlayed={introPlayed}
+        centered={centered}
         onIntroEnd={handleIntroEnd}
       />
       {/* Disable still layer after MTM's FBO capture so the main/bloom pass is logo-only. */}
