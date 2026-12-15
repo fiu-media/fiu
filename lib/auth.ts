@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { betterAuth } from "better-auth";
 import { google } from "better-auth/social-providers";
 
@@ -27,7 +29,8 @@ const googleProfile = google({ ...credentials, hd: "*" });
 export const auth = betterAuth({
   // Google needs the exact callback URL registered, so it is built on the site's one public origin.
   baseURL: siteUrl,
-  secret: env.AUTH_SECRET,
+  // Unconfigured, a throwaway key keeps Better Auth from throwing "default secret" on every build and request; nothing can be signed in with it.
+  secret: env.AUTH_SECRET ?? randomBytes(32).toString("base64"),
   session: { expiresIn: SESSION_MAX_AGE },
   advanced: { cookiePrefix: "fiu" },
   socialProviders: {
