@@ -41,7 +41,7 @@ export function Logo({
   introSlide,
   introHold,
   introPlayed,
-  centered,
+  splashLogo,
   onIntroEnd,
 }: {
   /** Set by `useLogoQuality` once the shaders are warm and the tier is settled; the intro waits for it. */
@@ -55,8 +55,8 @@ export function Logo({
   introSlide: boolean;
   introHold: boolean;
   introPlayed: boolean;
-  /** The coming soon screen: centred at the splash's size (26vw on desktop, 56vw on mobile, up to 380px), not at the hero's left. */
-  centered: boolean;
+  /** The coming soon screen: centred at the splash's size (26vw on desktop, 56vw on mobile, up to 380px), not at the hero's left, and `offsetY` CSS px below the middle of the canvas. */
+  splashLogo: { offsetY: number } | undefined;
 }) {
   const size = useThree((s) => s.size);
   const viewport = useThree((s) => s.viewport);
@@ -85,9 +85,10 @@ export function Logo({
   // Mirror the static layout: 42vw starting 2vw clear of the side rail on desktop (the gutter also
   // absorbs the glide's overshoot), centred at up to 80vw on mobile.
   const desktop = size.width >= 768;
-  const targetWidth = logoWidth(centered, desktop, viewport.width, size.width);
+  const targetWidth = logoWidth(splashLogo !== undefined, desktop, viewport.width, size.width);
   const scale = targetWidth / modelWidth;
-  const x = centered
+  const y = splashLogo ? (-splashLogo.offsetY * viewport.height) / size.height : 0;
+  const x = splashLogo
     ? 0
     : desktop
       ? -viewport.width / 2 + (RAIL_PX + size.width * 0.02) * (viewport.width / size.width) + targetWidth / 2
@@ -106,7 +107,7 @@ export function Logo({
   // Redraw after mesh / material param changes without resetting intro spin state.
   useEffect(() => {
     invalidate();
-  }, [geometry, params, invalidate]);
+  }, [geometry, params, splashLogo?.offsetY, invalidate]);
 
   useWindowDrag(drag, paramsRef, keepAwake, setDragging);
 
@@ -152,7 +153,7 @@ export function Logo({
     // Start centred and glide to the resting x; `x` is read fresh so resizes stay correct.
     const slide = introSlide ? slideAt(t) : 1;
     g.position.x = x * slide;
-    g.position.y = introSlide && !desktop ? viewport.height * MOBILE_TOSS * tossAt(t) : 0;
+    g.position.y = introSlide && !desktop ? viewport.height * MOBILE_TOSS * tossAt(t) : y;
 
     // Wobble only while hovering the logo (and not dragging); ease back to rest on leave.
     const weight = Math.max(look.weight, MIN_WEIGHT);
